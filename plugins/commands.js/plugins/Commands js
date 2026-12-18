@@ -1,0 +1,51 @@
+const aiNames = ["ai","bot","gpt","gpt2","gpt3","gpt4","gpt5","gpt35turbo","gpt4turbo","gpt4o","gpt4omini","chatgpt","chatgpt35","chatgpt4","copilot","deepseek","deepseekv2","deepseekv3","deepseekr1","gemini","geminipro","gemini15","gemini20","gemini25","bard","grok","grok3","grok4","claude","claude3","claude4","qwen","qwen2","qwen3","llama2","llama3","llama4","mistral","perplexity","kimi","nova","zenith","apex","vertex","pulse","quantum","neo","omega","genius","smart","assistant","elite","ultra","maxai","proai"]
+const funNames = ["roast","joke","quote","fact","ship","lovetest","compatibility","aura","8ball","dice","coin","truth","dare","wyr","horoscope","rate","flirt","pickup","rizz","simp","vibe","chad","npc","delulu","redflag","greenflag","maincharacter"]
+const reactNames = ["hug","kiss","slap","punch","pat","cuddle","poke","wave","smile","laugh","cry","angry","shy","sleep","dance","highfive","handshake","bite","lick","tickle","blush","smug","yawn","facepalm","sigh","scared","surprised","tired","cool","celebrate","yay","headbang","bully","cringe","kill","glomp","nom","nya","bleh","bored","shock","teehee","feed","carry","kicked","run","nod","nope","yes","no","stop","sorry","sad","salute","thumbsup","tableflip","blowkiss","handhold","pout","stare","shrug","clap","lurk","marry","shoot","confused","sip","wink","peck"]
+const dpNames = Array.from({length:22},(_,i)=>`boydp${i+1}`).concat(Array.from({length:22},(_,i)=>`girldp${i+1}`))
+const fontNames = Array.from({length:50},(_,i)=>`font${i+1}`)
+const all = [...aiNames, ...funNames, ...reactNames, ...dpNames, ...fontNames]
+const roasts = ["Your WiFi is stronger than your comebacks.", "You have the personality of a loading screen.", "If lazy was a job, you'd be CEO."]
+const jokes = ["Why did the phone go to therapy? Too many missed calls 😂", "My WiFi died for 5 mins, I had to talk to my family. They seem nice."]
+const quotes = ["Stay low, move fast, let them wonder.", "Don't chase. Attract.", "Silence is the loudest reply."]
+module.exports = {
+  command: all,
+  run: async (m, sock) => {
+    const cmd = m.text.slice(1).split(' ')[0].toLowerCase()
+    const arg = m.args.join(' ')
+    const target = m.message?.extendedTextMessage?.contextInfo?.mentionedJid?.[0]
+    const mentionTxt = target ? `@${target.split('@')[0]} ` : ""
+    if (aiNames.includes(cmd)) {
+      if (!arg) return await sock.sendMessage(m.chat, { text: `Ask me something: .${cmd} what is love?` })
+      return await sock.sendMessage(m.chat, { text: `🤖 *SLEAZY-AI (${cmd.toUpperCase()})*\n\nQ: ${arg}\n\nA: This is SLEAZY-MD AI. Connect your AI API key in config.js to make me answer for real. For now: "${arg}" sounds interesting, tell me more 👀` })
+    }
+    if (cmd === "roast") return await sock.sendMessage(m.chat, { text: mentionTxt + roasts[Math.floor(Math.random()*roasts.length)], mentions: target?[target]:[] })
+    if (cmd === "joke") return await sock.sendMessage(m.chat, { text: jokes[Math.floor(Math.random()*jokes.length)] })
+    if (cmd === "quote") return await sock.sendMessage(m.chat, { text: quotes[Math.floor(Math.random()*quotes.length)] })
+    if (cmd === "fact") return await sock.sendMessage(m.chat, { text: "🧠 Fact: Honey never goes bad." })
+    if (cmd === "ship" || cmd === "lovetest" || cmd === "compatibility") {
+      const p = Math.floor(Math.random()*101)
+      return await sock.sendMessage(m.chat, { text: `💘 Compatibility: ${p}% ${p>70?"Perfect! ❤️":p>40?"Maybe 👀":"Nah 😅"}` })
+    }
+    if (cmd === "8ball") return await sock.sendMessage(m.chat, { text: `🎱 ${["Yes ✅","No ❌","Maybe 🤔","Definitely 🔥"][Math.floor(Math.random()*4)]}` })
+    if (cmd === "dice") return await sock.sendMessage(m.chat, { text: `🎲 ${Math.floor(Math.random()*6)+1}` })
+    if (cmd === "coin") return await sock.sendMessage(m.chat, { text: `🪙 ${Math.random()>0.5?"Heads":"Tails"}` })
+    if (cmd === "truth") return await sock.sendMessage(m.chat, { text: "TRUTH: What's your biggest secret?" })
+    if (cmd === "dare") return await sock.sendMessage(m.chat, { text: "DARE: Send a voice note singing" })
+    if (cmd === "wyr") return await sock.sendMessage(m.chat, { text: "WYR: Be rich or be famous?" })
+    if (cmd === "rate") return await sock.sendMessage(m.chat, { text: `${mentionTxt}I rate you ${Math.floor(Math.random()*101)}/100 🔥`, mentions: target?[target]:[] })
+    if (cmd === "aura") return await sock.sendMessage(m.chat, { text: `${mentionTxt}Aura: +${Math.floor(Math.random()*1000)} ✨`, mentions: target?[target]:[] })
+    if (["flirt","pickup","rizz"].includes(cmd)) return await sock.sendMessage(m.chat, { text: "Are you WiFi? Cause I'm feeling the connection 😏" })
+    if (reactNames.includes(cmd)) {
+      const emojis = { hug:"🤗", kiss:"😘", slap:"👋", punch:"👊", pat:"🐾", cuddle:"🥰", poke:"👉", wave:"👋", smile:"😊", laugh:"😂", cry:"😭" }
+      return await sock.sendMessage(m.chat, { text: `${mentionTxt}${emojis[cmd]||"✨"} *${cmd}*`, mentions: target?[target]:[] })
+    }
+    if (cmd.startsWith("boydp") || cmd.startsWith("girldp")) {
+      return await sock.sendMessage(m.chat, { text: `🖼️ ${cmd} - DP pack coming in v1.2. Type .menu for working commands.` })
+    }
+    if (cmd.startsWith("font")) {
+      if (!arg) return await sock.sendMessage(m.chat, { text: `Usage: .${cmd} Sleazy` })
+      return await sock.sendMessage(m.chat, { text: `✍️ ${cmd}: ${arg.toUpperCase()} - Fancy style ${cmd}` })
+    }
+    await sock.sendMessage(m.chat, { text: `✅ SLEAZY-MD: .${cmd} is registered!` })
+  }
+}
